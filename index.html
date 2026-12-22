@@ -37,7 +37,7 @@
   #title h1 { font-size:calc(var(--u)*11); line-height:1.4; text-align:center; margin:0; color:var(--gold);
     text-shadow:calc(var(--u)*1) calc(var(--u)*1) 0 #c2185b, calc(var(--u)*2) calc(var(--u)*2) 0 #000; }
   #title .sub { font-size:calc(var(--u)*4); color:#ffb3cc; margin:calc(var(--u)*3) 0 0; text-align:center; line-height:1.7; }
-  #title .top { position:absolute; top:calc(var(--u)*16); width:100%; }
+  #title .top { position:absolute; top:calc(var(--u)*12); width:100%; }
   #title .bottom { position:absolute; bottom:calc(var(--u)*10); width:100%; display:flex; flex-direction:column; align-items:center; gap:calc(var(--u)*2.5); }
   .chap { width:80%; text-align:left; font-size:calc(var(--u)*3.6) !important; margin:0 !important; }
   #hud { position:absolute; z-index:4; top:0; left:0; right:0; display:none; justify-content:space-between; align-items:flex-start;
@@ -51,18 +51,21 @@
     color:var(--gold); text-shadow:calc(var(--u)*.8) calc(var(--u)*.8) 0 #000; display:none; padding:0 calc(var(--u)*6); pointer-events:none; white-space:pre-line; }
   #musicHint { position:absolute; z-index:3; font-size:calc(var(--u)*3); color:#fff; text-align:center; display:none; pointer-events:none;
     text-shadow:0 0 calc(var(--u)*2) #000; line-height:1.6; }
-  /* Puzzle */
-  #puzzle .phrase { font-size:calc(var(--u)*5); letter-spacing:calc(var(--u)*.8); margin:0 0 calc(var(--u)*5); color:#ffb3cc; line-height:1.9; }
-  #puzzle .phrase b { color:var(--gold); }
-  .slots, .tiles { display:flex; flex-wrap:wrap; justify-content:center; gap:calc(var(--u)*1.6); margin:0 0 calc(var(--u)*5); }
-  .slot { width:calc(var(--u)*13); height:calc(var(--u)*15); border-bottom:calc(var(--u)*1.2) solid var(--gold); font-size:calc(var(--u)*7);
+  /* Puzzle (ahorcado) */
+  .lives { font-size:calc(var(--u)*5.5); letter-spacing:calc(var(--u)*1); margin:0 0 calc(var(--u)*4); }
+  .hm-phrase { display:flex; flex-wrap:wrap; justify-content:center; gap:calc(var(--u)*4) calc(var(--u)*5); margin:0 0 calc(var(--u)*5); }
+  .hm-word { display:flex; gap:calc(var(--u)*1.2); }
+  .hm-l { width:calc(var(--u)*8); height:calc(var(--u)*11); border-bottom:calc(var(--u)*1) solid var(--gold); font-size:calc(var(--u)*6);
     display:flex; align-items:center; justify-content:center; color:var(--gold); }
-  .tile { font-family:inherit; width:calc(var(--u)*15); height:calc(var(--u)*15); font-size:calc(var(--u)*6.5); background:var(--cream); color:var(--ink);
+  .hm-l.p { border-bottom:0; width:calc(var(--u)*4); }
+  .hm-l.on { animation:pop .3s; }
+  @keyframes pop { 0%{transform:scale(1.6)} 100%{transform:scale(1)} }
+  .kbd { display:flex; flex-wrap:wrap; justify-content:center; gap:calc(var(--u)*1.6); margin:0 0 calc(var(--u)*3); }
+  .key { font-family:inherit; width:calc(var(--u)*14); height:calc(var(--u)*14); font-size:calc(var(--u)*5.5); background:var(--cream); color:var(--ink);
     border:0; box-shadow:0 calc(var(--u)*1.2) 0 #b49b6a, 0 0 0 calc(var(--u)*.8) #000; cursor:pointer; padding:0; }
-  .tile.used { visibility:hidden; }
-  .tile.bad { background:#ff6b6b; animation:shake .3s; }
-  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(calc(var(--u)*-2))} 75%{transform:translateX(calc(var(--u)*2))} }
-  .riddle { font-size:calc(var(--u)*4.2) !important; color:#d9ccff; min-height:calc(var(--u)*40); }
+  .key.ok { background:#7be38f; } .key.no { background:#5a4b70; color:#2b2140; }
+  .key:disabled { cursor:default; }
+  .riddle { font-size:calc(var(--u)*4) !important; color:#d9ccff; min-height:calc(var(--u)*16); }
   #final .panel { max-height:88%; overflow-y:auto; touch-action:pan-y; -webkit-overflow-scrolling:touch; }
   .layer .panel { touch-action:pan-y; }
   #final p { font-size:calc(var(--u)*4); text-align:left; }
@@ -102,11 +105,11 @@
   <!-- Capítulo 4: acertijo -->
   <div class="layer" id="puzzle">
     <div class="panel fade-in">
-      <h3>CAPÍTULO 4 · EL ACERTIJO</h3>
-      <div class="phrase" id="pzPhrase"></div>
+      <h3>CAPÍTULO 5 · EL ACERTIJO</h3>
+      <div class="lives" id="pzLives"></div>
+      <div class="hm-phrase" id="pzPhrase"></div>
       <p class="riddle" id="pzRiddle"></p>
-      <div class="slots" id="pzSlots"></div>
-      <div class="tiles" id="pzTiles"></div>
+      <div class="kbd" id="pzKeys"></div>
       <button class="btn alt small" id="pzHint">💡 PISTA</button>
     </div>
   </div>
@@ -131,13 +134,11 @@ const CONFIG = {
   finalMessage:
 `Mi solecito ☀️
 
-Todo empezó con una canción de Morat, y desde entonces cada día contigo suena mejor.
+Han sido unos meses de locura, y este último mes más que ninguno, pero cada día nos vamos amando más y más.
 
-Gracias por patinar a mi lado aunque a veces nos caigamos, por cada pasta y cada pizza compartida, y por iluminar hasta mis días más grises.
+Eres el amor de mi vida.
 
-Cuatro meses y siento que apenas estamos empezando. No sé a dónde vamos... pero si es contigo, quiero ir a todas partes.
-
-Te amo. 💛`
+Te elijo cada día: en cada locura y en cada tristeza. Sigo amándote, y seguiré haciéndolo. 💜🧡`
 };
 
 /* ===================================================================== */
@@ -216,41 +217,49 @@ function placeYT() {
 setInterval(placeYT, 1000);
 
 /* ---------- Pixel art ---------- */
-const sparkle = (r, c) => (((r * 7 + c * 5 + (t * 6 | 0)) % 9) === 0 ? '#ffffff' : ((r + c) % 2 ? '#c7cff5' : '#e8ecff'));
 const PAL = {
-  k: '#15101c', K: '#2d2438', s: '#f2c49b', S: '#d9a47a', g: '#0a0a0a', G: '#5fd3ff', r: '#d6336c',
-  j: '#24170f', J: '#4a3122', w: '#f7f7fb', p: sparkle, b: '#1b1b1b', o: '#ff4fa0', O: '#ffd23f',
+  k: '#1a1210', K: '#3b2a22', s: '#e8b98f', g: '#2a1a14', G: '#cfe9f5', r: '#c2456b',
+  c: '#f4ecd6', C: '#d9cdb0', d: '#141414', W: '#f2f2f2', b: '#9a6a48', B: '#f5f5f5',
+  o: '#ff4fa0', O: '#ffd23f', H: '#e04f8a', h: '#ff9cc3', P: '#2b2b2b',
 };
-// La protagonista: pelo negro, gafas, chaqueta de cuero y vestido blanco de pepitas
+// La protagonista: pelo largo oscuro, gafas, vestido largo crema de lunares negros y reloj blanco
 const HER_TOP = [
-  '....kkkk....',
+  '...kkkkkk...',
   '..kkkkkkkk..',
   '.kkkkkkkkkk.',
   '.kksssssskk.',
-  '.kgGggggGgk.',
-  '.kgggssgggk.',
+  '.kGGgssgGGk.',
   '.kksssssskk.',
   '.kkssrrsskk.',
-  '.kk.ssss.kk.',
-  '.kJjjwwjjJk.',
-  '.jJjjwpjjJj.',
-  'jjJjwpwwjJjj',
-  'jjJjwwpwjJjj',
-  'jjjjpwwwjjjj',
-  'sjjjwwpwjjjs',
-  's.jjwpwwjj.s',
-  '..wwwpwwww..',
-  '..wpwwwpww..',
-  '.wwwwpwwwpw.',
+  'kkkKssssKkkk',
+  'kksssssssskk',
+  'kscCcCcCcCsk',
+  'kscccdcccdsk',
+  'ksdcccccccsk',
+  'Kscccdcdccsk',
+  'kWccdccccdsK',
+  '.sdccccdccs.',
+  '..cccdcccc..',
+  '..ccdcccdc..',
+  '.cdccccdccc.',
+  '.ccccdccccd.',
 ];
+// Versión patinadora: casco, coderas
+const HER_TOP_SKATE = HER_TOP.slice();
+HER_TOP_SKATE[0] = '...HHHHHH...';
+HER_TOP_SKATE[1] = '..HHhhHHHH..';
+HER_TOP_SKATE[2] = '.HHHHHHHHHH.';
+HER_TOP_SKATE[3] = '.kHsssssHkk.';
+HER_TOP_SKATE[6] = '.kkHsrrsHkk.';
+HER_TOP_SKATE[11] = 'kPdcccccccPk';
+HER_TOP_SKATE[12] = 'KPcccdcdccPk';
 const LEGS = [
-  ['....ss..ss..', '....ss..ss..', '....bb..bb..', '...bbb..bbb.'],
-  ['...ss....ss.', '...ss....ss.', '...bb....bb.', '..bbb....bbb'],
-  ['.....ss.ss..', '.....ss.ss..', '.....bb.bb..', '....bbb.bbb.'],
+  ['.ccdccccdcc.', 'cdcccdcccdcc', '...ss..ss...', '...bb..bb...'],
+  ['.ccdccccdcc.', 'cdcccdcccdcc', '..ss....ss..', '..bb....bb..'],
+  ['.ccdccccdcc.', 'cdcccdcccdcc', '....ss.ss...', '....bb.bb...'],
 ];
 const SKATE_LEGS = [
-  ['....ss..ss..', '....ss..ss..', '...bbb..bbb.', '..oooo.oooo.', '..O..O.O..O.'],
-  ['....ss..ss..', '....ss..ss..', '...bbb..bbb.', '..oooo.oooo.', '..O..O.O..O.'],
+  ['.cdcccdcccd.', '...PP..PP...', '..BBB..BBB..', '.oooo..oooo.', '.O..O..O..O.'],
 ];
 function drawPix(rows, pal, x, y, s = 1, flip = false) {
   x = Math.round(x); y = Math.round(y);
@@ -260,12 +269,12 @@ function drawPix(rows, pal, x, y, s = 1, flip = false) {
       const ch = row[flip ? L - 1 - c : c];
       if (ch === '.' || ch === ' ') continue;
       let col = pal[ch]; if (typeof col === 'function') col = col(r, c);
-      ctx.fillStyle = col; ctx.fillRect(x + c * s, y + r * s, s, s);
+      ctx.fillStyle = col; const x0 = Math.round(x + c * s), y0 = Math.round(y + r * s); ctx.fillRect(x0, y0, Math.round(x + (c + 1) * s) - x0, Math.round(y + (r + 1) * s) - y0);
     }
   }
 }
 function drawHer(x, y, s = 1, frame = 0, skate = false, flip = false) {
-  drawPix(HER_TOP, PAL, x, y, s, flip);
+  drawPix(skate ? HER_TOP_SKATE : HER_TOP, PAL, x, y, s, flip);
   drawPix(skate ? SKATE_LEGS[0] : LEGS[frame % 3], PAL, x, y + HER_TOP.length * s, s, flip);
 }
 const HER_H = HER_TOP.length + 4;
@@ -355,9 +364,10 @@ cv.addEventListener('pointercancel', e => { scene && scene.up && scene.up(); });
    ===================================================================== */
 const CHAPTERS = [
   { n: 1, name: 'El inicio', icon: '🎤', scene: () => ConcertScene },
-  { n: 2, name: 'Sobre ruedas', icon: '🛼', scene: () => SkateScene },
-  { n: 3, name: 'Cita italiana', icon: '🍝', scene: () => FoodScene },
-  { n: 4, name: 'El acertijo', icon: '☀️', scene: () => PuzzleScene },
+  { n: 2, name: 'El castillo', icon: '🏰', scene: () => SkateScene },
+  { n: 3, name: 'Cena en Ti Amo', icon: '🕯️', scene: () => FoodScene },
+  { n: 4, name: 'Picnic', icon: '🧺', scene: () => PicnicScene },
+  { n: 5, name: 'El acertijo', icon: '☀️', scene: () => PuzzleScene },
 ];
 const TitleScene = {
   enter() {
@@ -372,9 +382,9 @@ const TitleScene = {
       b.onclick = () => { audio(); sfx.tap(); go(ch.scene()); };
       list.appendChild(b);
     });
-    if (unlocked > 4) {
+    if (unlocked > 5) {
       const b = document.createElement('button'); b.className = 'btn chap alt';
-      b.textContent = '💛 Ver mensaje final'; b.onclick = () => { audio(); go(FinalScene); }; list.appendChild(b);
+      b.textContent = '🧡 Ver mensaje final'; b.onclick = () => { audio(); go(FinalScene); }; list.appendChild(b);
     }
   },
   update() {},
@@ -384,11 +394,11 @@ const TitleScene = {
     starfield();
     // corazón pixel gigante latiendo
     const beat = 1 + Math.max(0, Math.sin(t * 5)) * .06;
-    ctx.save(); ctx.translate(W / 2, 128); ctx.scale(beat, beat);
+    ctx.save(); ctx.translate(W / 2, 120); ctx.scale(beat, beat);
     const HEART = ['.11...11.', '1111.1111', '111111111', '111111111', '.1111111.', '..11111..', '...111...', '....1....'];
-    ctx.globalAlpha = .35; drawPix(HEART, { 1: '#ff5d8f' }, -27, -24, 6); ctx.globalAlpha = 1;
+    ctx.globalAlpha = .35; drawPix(HEART, { 1: '#b57edc' }, -27, -24, 6); ctx.globalAlpha = 1;
     ctx.restore();
-    drawHer(W / 2 - 18, 96, 3, (t * 3 | 0) % 2 ? 0 : 0);
+    drawHer(W / 2 - 15, 92, 2.5, 0);
   }
 };
 
@@ -532,10 +542,10 @@ const GROUND = 258;
 const SkateScene = {
   enter() {
     Object.assign(this, { y: GROUND, vy: 0, jumps: 0, score: 0, objs: [], spawn: 1.2, inv: 0, started: false, done: false, scroll: 0, stage: 0, parts: [] });
-    this.buildings = Array.from({ length: 12 }, (_, i) => ({ x: i * 26, w: 18 + Math.random() * 12, h: 40 + Math.random() * 70, win: Math.random() }));
+    this.towers = Array.from({ length: 8 }, (_, i) => ({ x: i * 40, w: 16 + Math.random() * 8, h: 50 + Math.random() * 50, flag: SHIRTS[i % SHIRTS.length] }));
     dialog({
-      kicker: 'CAPÍTULO 2', title: 'SOBRE RUEDAS',
-      text: '¡A patinar! 🛼\n\nSupera las pruebas, salta los obstáculos y atrapa las estrellas.\n\nLlega a ' + CONFIG.skateGoal + ' puntos para pasar de nivel.\n\n👆 Toca para saltar (¡puedes hacer doble salto!).',
+      kicker: 'CAPÍTULO 2', title: 'EL CASTILLO',
+      text: 'Un castillo, unos patines y mucho valor 🏰🛼\n\nCasco: listo. Rodilleras: listas.\n\nSupera las pruebas, salta los obstáculos y atrapa las estrellas.\n\nLlega a ' + CONFIG.skateGoal + ' puntos para pasar de nivel.\n\n👆 Toca para saltar (¡puedes hacer doble salto!).',
       button: '▶ ¡A RODAR!',
       onClose: () => { this.started = true; banner('PRUEBA 1\n¡Esquiva los conos!'); }
     });
@@ -555,7 +565,7 @@ const SkateScene = {
     const st = this.score >= 150 ? 2 : this.score >= 70 ? 1 : 0;
     if (st !== this.stage) {
       this.stage = st; sfx.win();
-      banner(st === 1 ? 'PRUEBA 2\n¡Vallas y estrellas!' : 'PRUEBA 3\n¡Cuidado con los huecos!');
+      banner(st === 1 ? 'PRUEBA 2\n¡Barriles del castillo!' : 'PRUEBA 3\n¡Salta los fosos!');
     }
     // física
     this.vy += 900 * dt; this.y += this.vy * dt;
@@ -605,7 +615,7 @@ const SkateScene = {
       hud(true, `🛼 ${CONFIG.skateGoal} / ${CONFIG.skateGoal}`);
       setTimeout(() => dialog({
         kicker: '¡NIVEL SUPERADO!', title: '🛼 ' + CONFIG.skateGoal + ' 🛼',
-        text: '¡Lo lograste!\n\nAunque haya conos, vallas o huecos en el camino... contigo siempre vale la pena seguir rodando. 💫\n\nTodo ese ejercicio da hambre, ¿no?',
+        text: '¡Lo lograste!\n\nComo en aquel castillo: con casco, patines y tú a mi lado, hasta las caídas valen la pena. 💫\n\nTodo ese ejercicio da hambre, ¿no?',
         button: 'CAPÍTULO 3 ▶', onClose: () => go(FoodScene)
       }), 700);
     }
@@ -621,29 +631,35 @@ const SkateScene = {
     starfield(140);
     // luna
     rect(130, 40, 18, 18, '#fff1c1'); rect(128, 44, 2, 10, '#fff1c1'); rect(148, 44, 2, 10, '#fff1c1'); rect(134, 38, 10, 2, '#fff1c1'); rect(134, 58, 10, 2, '#fff1c1');
-    // edificios (parallax)
-    for (const b of this.buildings) {
-      const x = ((b.x - this.scroll * .25) % (12 * 26) + 12 * 26) % (12 * 26) - 26;
-      rect(x, GROUND - b.h - 30, b.w, b.h + 30, '#2a1340');
-      for (let wy = GROUND - b.h - 24; wy < GROUND - 36; wy += 8) for (let wx = x + 3; wx < x + b.w - 3; wx += 6) if ((wx * 7 + wy * 3 + (b.win * 100 | 0)) % 5 < 2) rect(wx, wy, 2, 3, '#ffd23f');
+    // torres del castillo a lo lejos (parallax)
+    const span = 8 * 40;
+    for (const tw of this.towers) {
+      const x = ((tw.x - this.scroll * .2) % span + span) % span - 30, top = GROUND - 40 - tw.h;
+      rect(x, top, tw.w, tw.h + 40, '#3b2d52');
+      for (let i = 0; i < tw.w; i += 4) rect(x + i, top - 3, 2, 3, '#3b2d52');
+      rect(x + tw.w / 2 - 1, top - 14, 1, 11, '#222'); rect(x + tw.w / 2, top - 14, 6, 4, tw.flag);
+      rect(x + tw.w / 2 - 2, top + 10, 3, 5, '#ffd23f');
     }
-    // árboles cercanos
-    for (let i = 0; i < 5; i++) {
-      const x = ((i * 50 - this.scroll * .6) % 250 + 250) % 250 - 30;
-      rect(x + 8, GROUND - 26, 4, 26, '#3b2216'); rect(x, GROUND - 42, 20, 18, '#1f5a3a'); rect(x + 3, GROUND - 48, 14, 8, '#2a7a4d');
-    }
-    // suelo
-    rect(0, GROUND, W, H - GROUND, '#3a3a48'); rect(0, GROUND, W, 3, '#8a8aa0');
-    for (let x = -((this.scroll) % 24); x < W; x += 24) rect(x, GROUND + 14, 12, 2, '#ffd23f');
+    // muralla de piedra cercana
+    const wx0 = -((this.scroll * .55) % 16);
+    rect(0, GROUND - 46, W, 46, '#6d6478');
+    for (let x = wx0; x < W + 16; x += 16) rect(x, GROUND - 54, 9, 8, '#6d6478');
+    for (let y = GROUND - 46, row = 0; y < GROUND; y += 8, row++) for (let x = wx0 + (row % 2) * 8; x < W + 16; x += 16) { rect(x, y, 15, 1, '#57506a'); rect(x, y, 1, 8, '#57506a'); }
+    for (let x = wx0 + 40; x < W + 64; x += 64) { rect(x, GROUND - 40, 10, 18, '#2a2238'); rect(x + 4, GROUND - 40, 2, 18, '#57506a'); }
+    // antorchas
+    for (let x = wx0 * 2 % 80 + 20; x < W + 80; x += 80) { rect(x, GROUND - 30, 2, 8, '#5a3a1e'); const f = (t * 10 | 0) % 2; rect(x - 1, GROUND - 35 - f, 4, 5, '#ffb000'); rect(x, GROUND - 34 - f, 2, 2, '#fff1c1'); }
+    // suelo de adoquines
+    rect(0, GROUND, W, H - GROUND, '#4a4352'); rect(0, GROUND, W, 3, '#9b93a8');
+    for (let y = GROUND + 6, row = 0; y < H; y += 7, row++) for (let x = -((this.scroll + row * 5) % 12); x < W; x += 12) rect(x, y, 10, 1, '#3b3542');
     // huecos
-    for (const o of this.objs) if (o.type === 'hole') { rect(o.x, GROUND, o.w, H - GROUND, '#0b0614'); rect(o.x - 2, GROUND, 2, 6, '#ff4f4f'); rect(o.x + o.w, GROUND, 2, 6, '#ff4f4f'); }
+    for (const o of this.objs) if (o.type === 'hole') { rect(o.x, GROUND, o.w, H - GROUND, '#1d3f73'); rect(o.x, GROUND + 4 + Math.sin(t * 4) * 1, o.w, 2, '#5fa8e8'); rect(o.x - 2, GROUND, 2, H - GROUND, '#2e2838'); rect(o.x + o.w, GROUND, 2, H - GROUND, '#2e2838'); }
     // objetos
     for (const o of this.objs) {
       if (o.dead) continue;
       if (o.type === 'cone') { const x = o.x, y = GROUND - o.h; rect(x + 3, y, 3, 3, '#ff7a1a'); rect(x + 2, y + 3, 5, 3, '#fff'); rect(x + 1, y + 6, 7, 4, '#ff7a1a'); rect(x, y + 10, 9, 3, '#c24f00'); }
-      if (o.type === 'fence') { const x = o.x, y = GROUND - o.h; rect(x, y, 2, o.h, '#ddd'); rect(x + o.w - 2, y, 2, o.h, '#ddd'); for (let i = 0; i < 4; i++) rect(x + i * 4, y + 2, 4, 5, i % 2 ? '#fff' : '#e63946'); }
+      if (o.type === 'fence') { const x = o.x, y = GROUND - o.h; rect(x + 1, y, o.w - 2, o.h, '#8a5a32'); rect(x, y + 2, o.w, o.h - 4, '#8a5a32'); rect(x, y + 3, o.w, 2, '#3a3a3a'); rect(x, y + o.h - 5, o.w, 2, '#3a3a3a'); rect(x + 4, y + 1, 1, o.h - 2, '#6e4424'); rect(x + 10, y + 1, 1, o.h - 2, '#6e4424'); }
       if (o.type === 'star') { const bob = Math.sin(t * 6 + o.x * .1) * 2; drawPix(['..1..', '.111.', '11111', '.111.', '.1.1.'], { 1: '#ffd23f' }, o.x - 5, o.y - 5 + bob, 2); }
-      if (o.type === 'heart') { const bob = Math.sin(t * 6 + o.x * .1) * 2; drawPix(['.1.1.', '11111', '11111', '.111.', '..1..'], { 1: '#ff5d8f' }, o.x - 5, o.y - 5 + bob, 2); }
+      if (o.type === 'heart') { const bob = Math.sin(t * 6 + o.x * .1) * 2; drawPix(['.1.1.', '11111', '11111', '.111.', '..1..'], { 1: (o.x | 0) % 2 ? '#ff8c42' : '#b57edc' }, o.x - 5, o.y - 5 + bob, 2); }
     }
     // protagonista
     const blink = this.inv > 0 && (t * 16 | 0) % 2;
@@ -657,7 +673,7 @@ const SkateScene = {
     for (const p of this.parts) txt(p.txt, p.x, p.y, 6, p.bad ? '#ff6b6b' : '#ffd23f');
     // barra de progreso
     const k = Math.min(1, this.score / CONFIG.skateGoal);
-    rect(10, H - 22, W - 20, 8, '#000'); rect(11, H - 21, (W - 22) * k, 6, '#ff5d8f');
+    rect(10, H - 22, W - 20, 8, '#000'); rect(11, H - 21, (W - 22) * k, 6, '#b57edc');
     txt('META ' + CONFIG.skateGoal, W / 2, H - 12, 5, '#fff6e0');
   }
 };
@@ -677,8 +693,8 @@ const FoodScene = {
   enter() {
     Object.assign(this, { x: W / 2, tx: W / 2, items: [], pasta: 0, pizza: 0, extra: 0, need: 8, spawn: .8, started: false, done: false, shake: 0, parts: [], elapsed: 0 });
     dialog({
-      kicker: 'CAPÍTULO 3', title: 'CITA ITALIANA',
-      text: 'Noche de pasta y pizza 🍝🍕\n\nAtrapa 8 pastas y 8 pizzas con tu plato. Los tomates y el queso dan puntos extra.\n\n¡Pero cuidado con el ají picante y el carbón! 🌶️\n\n👆 Desliza para moverte.',
+      kicker: 'CAPÍTULO 3', title: 'CENA EN<br>TI AMO',
+      text: 'Mesa para dos en Ti Amo 🕯️\n\nAtrapa con tu plato 8 de cada uno de nuestros platos favoritos. Lo demás suma puntos extra.\n\n¡Pero cuidado con el ají y el carbón! 🌶️\n\n👆 Desliza para moverte.',
       button: '▶ ¡A COMER!',
       onClose: () => { this.started = true; }
     });
@@ -723,9 +739,9 @@ const FoodScene = {
     if (this.pasta >= this.need && this.pizza >= this.need) {
       this.done = true; sfx.win(); unlock(4);
       setTimeout(() => dialog({
-        kicker: '¡CENA SERVIDA!', title: '🍝 + 🍕 = 💛',
-        text: 'Mesa para dos: pasta, pizza' + (this.extra ? ' y ' + this.extra + ' ingredientes extra' : '') + '...\n\n...y la mejor compañía del mundo. 🕯️\n\nQueda una última prueba. Esta es de pensar...',
-        button: 'CAPÍTULO 4 ▶', onClose: () => go(PuzzleScene)
+        kicker: '¡CENA SERVIDA!', title: '🍝 + 🍕 = 🧡',
+        text: 'Velas, buena comida y tus ojos al otro lado de la mesa...\n\nLa mejor cena siempre es la que comparto contigo. 🕯️\n\n¿Y qué tal un plan al aire libre? 🌿',
+        button: 'CAPÍTULO 4 ▶', onClose: () => go(PicnicScene)
       }), 600);
     }
   },
@@ -741,7 +757,7 @@ const FoodScene = {
     rect(146, 80, 6, 6, '#fff1c1');
     // letrero
     rect(10, 72, 86, 26, '#1b0f08'); rect(12, 74, 82, 22, '#2a1a0e');
-    txt('TRATTORIA', 53, 78, 6, '#ffd23f'); txt('AMORE ♥', 53, 88, 5, '#ff5d8f');
+    txt('TI AMO', 53, 77, 8, '#ffd23f'); txt('♥', 41, 88, 5, '#b57edc'); txt('♥', 53, 88, 5, '#ff8c42'); txt('♥', 65, 88, 5, '#b57edc');
     // guirnalda de luces
     for (let x = 4; x < W; x += 12) { const y = 50 + Math.sin(x / 30) * 6; rect(x, y, 2, 3, ((x / 12 | 0) + (t * 3 | 0)) % 3 === 0 ? '#ffd23f' : ((x / 12 | 0) % 2 ? '#ff5d8f' : '#5fd3ff')); }
     ctx.strokeStyle = '#222'; ctx.lineWidth = 1; ctx.beginPath(); for (let x = 0; x <= W; x += 4) ctx.lineTo(x, 50 + Math.sin(x / 30) * 6); ctx.stroke();
@@ -759,68 +775,190 @@ const FoodScene = {
   }
 };
 
+
 /* =====================================================================
-   CAPÍTULO 4 · ACERTIJO
+   CAPÍTULO 4 · PICNIC
    ===================================================================== */
-const WORDS = [
-  { w: 'MI', riddle: 'Primera pista:\nDos letras que digo cuando hablo de algo que es mío... ¡como tú! 💛', extra: 'AUT' },
-  { w: 'SOLECITO', riddle: 'Segunda pista:\nSale cada mañana, calienta e ilumina. En chiquito, es como te llamo cuando brillas ☀️', extra: 'AR' },
-  { w: 'TE', riddle: 'Tercera pista:\nDos letras que van antes de las palabras más bonitas: "___ quiero", "___ extraño"...', extra: 'AS' },
-  { w: 'AMO', riddle: 'Última pista:\nMás fuerte que un "te quiero". Tres letras que siento por ti todos los días ❤️', extra: 'RIE' },
+const SANDWICH = [
+  '..bbbbbbbbbbbbbbbb..',
+  '.bBBBBBBBBBBBBBBBBb.',
+  'bBBBBBBBBBBBBBBBBBBb',
+  'bbbbbbbbbbbbbbbbbbbb',
+  'llLllLllllLllLlllLll',
+  'tttttttttttttttttttt',
+  'yyyyyyyyyyyyyyyyyyyy',
+  'pppppppppppppppppppp',
+  'llLllllLlllLlllllLll',
+  'bbbbbbbbbbbbbbbbbbbb',
+  '.bBBBBBBBBBBBBBBBBb.',
+  '..bbbbbbbbbbbbbbbb..',
 ];
-const PuzzleScene = {
+const SAND_PAL = { b: '#c98a3c', B: '#f2d29b', l: '#3fae4a', L: '#7ad35a', t: '#e63946', y: '#ffd23f', p: '#f4a3b5' };
+const ANT = ['k.k.k', '.kkk.', 'kkkkk', '.kkk.', 'k.k.k'];
+const PicnicScene = {
   enter() {
-    this.i = 0; this.sunT = 0; this.solved = false;
+    Object.assign(this, { bites: 0, need: 16, ants: [], spawn: 1.5, started: false, done: false, parts: [], cool: 0, chew: 0, elapsed: 0 });
+    this.sx = W / 2 - 40; this.sy = 200; this.sw = 80; this.sh = 48;
+    this.flowers = Array.from({ length: 26 }, () => ({ x: Math.random() * W, y: 120 + Math.random() * 200, c: ['#ffffff', '#ffd23f', '#ff8fab'][Math.random() * 3 | 0] }));
     dialog({
-      kicker: 'CAPÍTULO 4', title: 'EL ACERTIJO',
-      text: 'Hay un mensaje escondido.\n\nResuelve cada pista y ordena las letras para descubrirlo. 🔍',
-      button: '▶ RESOLVER',
-      onClose: () => { $('puzzle').classList.add('show'); this.load(); }
+      kicker: 'CAPÍTULO 4', title: 'PICNIC',
+      text: 'Una manta en el pasto, un libro, el sol de la tarde... y un sándwich delicioso 🥪\n\nToca el sándwich para darle mordiscos.\n\n¡Y espanta a las hormigas que se lo quieren robar! 🐜',
+      button: '▶ ¡A COMER!',
+      onClose: () => { this.started = true; }
     });
   },
-  phraseHTML() {
-    return WORDS.map((o, k) => k < this.i ? `<b>${o.w}</b>` : '_'.repeat(o.w.length)).join(' ').replace(/(\S+) (\S+) (\S+) (\S+)/, '$1 $2,<br>$3 $4');
-  },
-  load() {
-    const o = WORDS[this.i]; this.pos = 0;
-    $('pzPhrase').innerHTML = this.phraseHTML();
-    typeText($('pzRiddle'), o.riddle);
-    const slots = $('pzSlots'); slots.innerHTML = '';
-    for (const ch of o.w) { const d = document.createElement('div'); d.className = 'slot'; slots.appendChild(d); }
-    const letters = (o.w + o.extra).split('').sort(() => Math.random() - .5);
-    const tiles = $('pzTiles'); tiles.innerHTML = '';
-    letters.forEach(ch => {
-      const b = document.createElement('button'); b.className = 'tile'; b.textContent = ch;
-      b.onclick = () => this.pick(b, ch);
-      tiles.appendChild(b);
-    });
-    $('pzHint').onclick = () => {
-      audio(); const need = WORDS[this.i].w[this.pos];
-      const b = [...tiles.children].find(x => !x.classList.contains('used') && x.textContent === need);
-      if (b) this.pick(b, need);
-    };
-  },
-  pick(b, ch) {
-    audio();
-    const o = WORDS[this.i];
-    if (ch === o.w[this.pos]) {
-      sfx.tap(); b.classList.add('used');
-      $('pzSlots').children[this.pos].textContent = ch; this.pos++;
-      if (this.pos >= o.w.length) {
-        sfx.coin(); this.i++;
-        if (this.i >= WORDS.length) { setTimeout(() => this.finish(), 500); }
-        else setTimeout(() => this.load(), 650);
-      }
-    } else {
-      sfx.bad(); b.classList.remove('bad'); void b.offsetWidth; b.classList.add('bad');
-      setTimeout(() => b.classList.remove('bad'), 350);
+  down(x, y) {
+    if (!this.started || this.done) return;
+    // primero: ¿tocó una hormiga?
+    for (const a of this.ants) if (!a.dead && Math.hypot(a.x - x, a.y - y) < 14) {
+      a.dead = true; sfx.tap(); this.parts.push({ x: a.x, y: a.y - 6, txt: '¡FUERA!', life: .7 }); return;
+    }
+    // luego: ¿tocó el sándwich?
+    const left = this.sw * (1 - this.bites / this.need);
+    if (x > this.sx - 10 && x < this.sx + this.sw + 10 && y > this.sy - 12 && y < this.sy + this.sh + 8 && this.cool <= 0) {
+      this.bites++; this.cool = .15; this.chew = .25;
+      beep(180 + Math.random() * 60, .06, 'square', .05, -60);
+      this.parts.push({ x: this.sx + left, y: this.sy - 6, txt: 'ÑAM', life: .6 });
+      if (this.bites >= this.need) this.finish();
     }
   },
   finish() {
-    $('puzzle').classList.remove('show'); this.solved = true; this.sunT = 0; sfx.win(); unlock(5);
+    this.done = true; this.bites = this.need; sfx.win(); unlock(5);
     setTimeout(() => dialog({
-      kicker: 'MENSAJE DESCIFRADO', title: 'MI SOLECITO,<br>TE AMO ☀️',
-      text: 'Y eso es lo más importante de todo este juego.\n\nPero espera... hay una cosa más. 💌',
+      kicker: '¡QUÉ RICO!', title: '🧺 🥪 🌿',
+      text: 'Tardes así, tirados en el pasto, sin prisa y sin nada más que nosotros...\n\ncontigo son mis favoritas. 🧡\n\nAhora sí, la última prueba. Esta se resuelve con el corazón...',
+      button: 'CAPÍTULO 5 ▶', onClose: () => go(PuzzleScene)
+    }), 600);
+  },
+  update(dt) {
+    for (const p of this.parts) { p.y -= 18 * dt; p.life -= dt; }
+    this.parts = this.parts.filter(p => p.life > 0);
+    if (this.cool > 0) this.cool -= dt;
+    if (this.chew > 0) this.chew -= dt;
+    if (!this.started || this.done) return;
+    this.elapsed += dt;
+    this.spawn -= dt;
+    if (this.spawn <= 0) {
+      const side = Math.random() * 3 | 0;
+      const a = side === 0 ? { x: -6, y: 170 + Math.random() * 140 } : side === 1 ? { x: W + 6, y: 170 + Math.random() * 140 } : { x: Math.random() * W, y: H + 6 };
+      a.v = 16 + Math.random() * 8 + Math.min(14, this.elapsed * .5);
+      this.ants.push(a);
+      this.spawn = 1.1 + Math.random() * 1.1;
+    }
+    const cx = this.sx + this.sw / 2, cy = this.sy + this.sh / 2;
+    for (const a of this.ants) {
+      if (a.dead) continue;
+      const dx = cx - a.x, dy = cy - a.y, d = Math.hypot(dx, dy);
+      if (a.leaving) { a.x -= dx / d * a.v * 1.5 * dt; a.y -= dy / d * a.v * 1.5 * dt; if (d > 260) a.dead = true; continue; }
+      a.x += dx / d * a.v * dt; a.y += dy / d * a.v * dt;
+      if (d < 26) {
+        a.leaving = true; a.crumb = true;
+        if (this.bites > 0) this.bites--;
+        sfx.bad(); this.parts.push({ x: a.x, y: a.y - 8, txt: '¡LADRONA!', life: .8, bad: true });
+      }
+    }
+    this.ants = this.ants.filter(a => !a.dead);
+    hud(true, `🥪 ${this.bites}/${this.need}`);
+  },
+  draw() {
+    // pasto
+    rect(0, 0, W, H, '#4f9e3a');
+    for (let y = 0; y < H; y += 6) for (let x = (y * 7) % 10; x < W; x += 10) rect(x, y, 1, 3, '#3f8a2e');
+    for (const f of this.flowers) { rect(f.x, f.y, 2, 2, f.c); }
+    // sol arriba
+    drawSun(150, 28, .6);
+    // manta de mandalas (como en la foto)
+    rect(10, 104, W - 20, 200, '#f4f6ff');
+    const mand = (cx, cy, r) => {
+      for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2 + t * .1; rect(cx + Math.cos(a) * r - 2, cy + Math.sin(a) * r - 2, 4, 4, i % 2 ? '#3a6ee8' : '#8b5cf6'); }
+      for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; rect(cx + Math.cos(a) * r * .55 - 1, cy + Math.sin(a) * r * .55 - 1, 3, 3, '#ff6b8a'); }
+      rect(cx - 2, cy - 2, 4, 4, '#ffd23f');
+    };
+    mand(46, 140, 18); mand(134, 140, 18); mand(46, 262, 18); mand(134, 262, 18); mand(90, 200, 12);
+    for (let x = 10; x < W - 10; x += 6) { rect(x, 104, 3, 2, '#5fa8ff'); rect(x + 3, 302, 3, 2, '#5fa8ff'); }
+    // mochila rosada y libro
+    rect(18, 110, 22, 18, '#c97b84'); rect(20, 112, 18, 4, '#b06670'); rect(26, 108, 8, 3, '#b06670');
+    rect(140, 112, 22, 16, '#fafafa'); rect(150, 112, 2, 16, '#ddd'); rect(143, 116, 5, 1, '#e05aa0'); rect(143, 119, 6, 1, '#3fae4a'); rect(154, 116, 5, 1, '#bbb'); rect(154, 119, 5, 1, '#bbb');
+    // ella sentada comiendo
+    const bob = this.chew > 0 ? Math.sin(this.chew * 40) : 0;
+    drawHer(W / 2 - 15, 112 + bob, 2.5, 0);
+    if (this.chew > 0) rect(W / 2 - 3, 112 + 7 * 2.5 + bob, 5, 3, '#7a2a3a');
+    // sándwich gigante, que se va acabando
+    const left = Math.round(this.sw * (1 - this.bites / this.need));
+    if (left > 0) {
+      ctx.save(); ctx.beginPath(); ctx.rect(this.sx, this.sy - 2, left, this.sh + 4); ctx.clip();
+      drawPix(SANDWICH, SAND_PAL, this.sx, this.sy, 4);
+      ctx.restore();
+      // marcas de mordisco
+      if (this.bites > 0) for (let i = 0; i < 4; i++) { ctx.fillStyle = '#f4f6ff'; ctx.beginPath(); ctx.arc(this.sx + left + 2, this.sy + 6 + i * 12, 6, 0, 7); ctx.fill(); }
+    }
+    // hormigas
+    for (const a of this.ants) { drawPix(ANT, { k: '#1a1a1a' }, a.x - 5, a.y - 5, 2); if (a.crumb) rect(a.x - 2, a.y - 8, 4, 3, '#f2d29b'); }
+    for (const p of this.parts) txt(p.txt, p.x, p.y, 6, p.bad ? '#ff6b6b' : '#ffd23f');
+    // barra
+    const k = this.bites / this.need;
+    rect(10, H - 14, W - 20, 8, '#000'); rect(11, H - 13, (W - 22) * k, 6, '#ffd23f');
+  }
+};
+
+/* =====================================================================
+   CAPÍTULO 5 · ACERTIJO
+   ===================================================================== */
+const PHRASE = 'MI SOLECITO, LA LUZ DE MI VIDA';
+const PHRASE_LETTERS = new Set(PHRASE.replace(/[^A-Z]/g, '').split(''));
+const PuzzleScene = {
+  enter() {
+    this.sunT = 0; this.solved = false; this.guessed = new Set(); this.lives = 7;
+    dialog({
+      kicker: 'CAPÍTULO 5', title: 'EL ACERTIJO',
+      text: 'Hay un mensaje escondido solo para ti. 🔍\n\nAdivina las letras una por una. Tienes 7 corazones: cada letra equivocada te quita uno.',
+      button: '▶ ADIVINAR',
+      onClose: () => { $('puzzle').classList.add('show'); this.build(); }
+    });
+  },
+  build() {
+    const k = $('pzKeys'); k.innerHTML = '';
+    'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ'.split('').forEach(ch => {
+      const b = document.createElement('button'); b.className = 'key'; b.textContent = ch;
+      b.onclick = () => this.guess(ch); k.appendChild(b);
+    });
+    $('pzHint').onclick = () => {
+      audio();
+      const left = [...PHRASE_LETTERS].filter(c => !this.guessed.has(c));
+      if (left.length) this.guess(left[Math.random() * left.length | 0], true);
+    };
+    $('pzRiddle').textContent = 'Pista: es lo que eres para mí ☀️';
+    this.render();
+  },
+  render(fresh) {
+    $('pzLives').textContent = Array.from({ length: 7 }, (_, i) => i < this.lives ? (i % 2 ? '🧡' : '💜') : '🤍').join('');
+    $('pzPhrase').innerHTML = PHRASE.split(' ').map(w => '<div class="hm-word">' + w.split('').map(c =>
+      /[A-Z]/.test(c) ? `<div class="hm-l${fresh === c ? ' on' : ''}">${this.guessed.has(c) ? c : ''}</div>` : `<div class="hm-l p">${c}</div>`
+    ).join('') + '</div>').join('');
+    [...$('pzKeys').children].forEach(b => {
+      const c = b.textContent, used = this.guessed.has(c);
+      b.disabled = used || this.solved;
+      b.className = 'key' + (used ? (PHRASE_LETTERS.has(c) ? ' ok' : ' no') : '');
+    });
+  },
+  guess(ch) {
+    audio();
+    if (this.solved || this.guessed.has(ch)) return;
+    this.guessed.add(ch);
+    if (PHRASE_LETTERS.has(ch)) {
+      sfx.coin();
+      if ([...PHRASE_LETTERS].every(c => this.guessed.has(c))) { this.render(ch); this.solved = true; setTimeout(() => this.finish(), 700); return; }
+    } else {
+      sfx.bad(); this.lives--;
+      if (this.lives <= 0) { this.lives = 7; $('pzRiddle').textContent = '¡Casi! Te devuelvo tus corazones, sigue intentando 🧡'; }
+    }
+    this.render(ch);
+  },
+  finish() {
+    $('puzzle').classList.remove('show'); this.solved = true; this.sunT = 0; sfx.win(); unlock(6);
+    setTimeout(() => dialog({
+      kicker: 'MENSAJE DESCIFRADO', title: 'MI SOLECITO,<br>LA LUZ DE<br>MI VIDA ☀️',
+      text: 'Eso eres para mí, todos los días.\n\nPero espera... aún tengo algo más para ti. 💌',
       button: 'ABRIR ▶', onClose: () => go(FinalScene)
     }), 2600);
   },
@@ -851,17 +989,17 @@ function drawSun(cx, cy, s = 1) {
    ===================================================================== */
 const FinalScene = {
   enter() {
-    this.fw = []; this.hearts = Array.from({ length: 22 }, () => ({ x: Math.random() * W, y: Math.random() * H, v: 10 + Math.random() * 20, c: Math.random() < .5 ? '#ff5d8f' : '#ffd23f' }));
+    this.fw = []; this.hearts = Array.from({ length: 22 }, () => ({ x: Math.random() * W, y: Math.random() * H, v: 10 + Math.random() * 20, c: Math.random() < .5 ? '#b57edc' : '#ff8c42' }));
     $('final').classList.add('show');
     const p = $('final').querySelector('.panel'); p.classList.remove('fade-in'); void p.offsetWidth; p.classList.add('fade-in');
     $('againBtn').style.display = 'none';
     typeText($('finalText'), CONFIG.finalMessage, () => { $('againBtn').style.display = 'block'; });
-    $('againBtn').onclick = () => { audio(); localStorage.setItem(KEY, 5); go(TitleScene); };
+    $('againBtn').onclick = () => { audio(); localStorage.setItem(KEY, 6); go(TitleScene); };
     sfx.win();
   },
   update(dt) {
     if (Math.random() < dt * 2.2) {
-      const x = 20 + Math.random() * (W - 40), y = 30 + Math.random() * 120, c = ['#ffd23f', '#ff5d8f', '#5fd3ff', '#9b5dff', '#fff'][Math.random() * 5 | 0];
+      const x = 20 + Math.random() * (W - 40), y = 30 + Math.random() * 120, c = ['#b57edc', '#ff8c42', '#ffd23f', '#d9b3ff', '#ffb27a'][Math.random() * 5 | 0];
       for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2, v = 25 + Math.random() * 25; this.fw.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1.2, c }); }
       beep(120 + Math.random() * 60, .2, 'triangle', .03, -40);
     }
